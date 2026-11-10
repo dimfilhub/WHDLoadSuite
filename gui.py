@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """WHDLoadSuite main window: one window with four tabs. Each tab lives in its own folder under tabs/; this
 file only builds the window, the menu and the styles, and connects the tabs to each other."""
+import time
 import tkinter as tk
+import webbrowser
 from pathlib import Path
 from tkinter import messagebox, ttk
 
+from common import updates
 from common.about_dialog import AboutDialog
+from common.dialogs import choose, message
 from common.help_dialog import HelpDialog
 from common.paths import PROJECT_ROOT
 from common.theme import apply_app_theme
@@ -17,7 +21,7 @@ from tabs.settings.window import SettingsWindow
 from tabs.hdcommander.tab import APP_NAME as HDCOMMANDER_NAME, TAB_LABEL as HDCOMMANDER_LABEL, HdCommanderTab
 
 APP_NAME = "WHDLoadSuite"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 HERE = PROJECT_ROOT
 ABOUT_TEXT = ("WHDLoadSuite runs WHDLoad .lha game archives in Amiberry and turns them into standalone "
               "executables. The window has four tabs:\n\n"
@@ -40,6 +44,45 @@ ABOUT_TEXT = ("WHDLoadSuite runs WHDLoad .lha game archives in Amiberry and turn
 
 def show_about(parent):
     AboutDialog(parent, APP_NAME, VERSION, ABOUT_TEXT)
+
+
+def report_update(parent, settings, release, error, manual):
+    """Show the result of an update check. An automatic check says something only when a newer release exists
+    that the user has not skipped; a manual one (Help > Check for Updates…) always answers."""
+    if error:
+        if manual:
+            message(parent, "Check for updates", f"Could not check for updates:\n{error}\n\nCheck your internet connection "
+                    f"and try again, or look at {updates.RELEASES_URL}")
+        return
+    if not updates.is_newer(release.version, VERSION):
+        if manual:
+            message(parent, "Check for updates", f"You have the newest version ({VERSION}).")
+        return
+    if not manual and release.version == settings.skipped_version:
+        return
+    notes = release.notes[:600] + ("…" if len(release.notes) > 600 else "")
+    answer = choose(parent, "Update available", f"WHDLoadSuite {release.version} is available. You have {VERSION}.",
+                    [("Open download page", "open"), ("Skip this version", "skip"), ("Later", "later")],
+                    cancel="later", heading="Update available", mono=notes or None)
+    if answer == "open":
+        webbrowser.open(release.url)
+    elif answer == "skip":
+        settings.skipped_version = release.version
+        settings.save_settings()
+
+
+def check_for_updates(root, settings, manual):
+    """Ask GitHub on a background thread; the answer is shown from the Tk thread."""
+    if not manual:
+        settings.last_update_check = time.time()
+        settings.save_settings()
+
+    def done(release, error):
+        try:
+            root.after(0, lambda: report_update(root, settings, release, error, manual))
+        except (RuntimeError, tk.TclError):
+            pass     # the window was closed meanwhile
+    updates.check_in_background(done)
 
 
 HELP_PAGES = {BROWSER_NAME: "browser", BUILDER_NAME: "builder", DOWNLOADER_NAME: "downloader",
@@ -109,9 +152,14 @@ def main():
     help_menu.add_command(label=f"{APP_NAME} Help", accelerator="F1",
                           command=lambda: show_help(root, tabs.tab(tabs.select(), "text")))
     help_menu.add_command(label=f"About {APP_NAME}…", command=lambda: show_about(root))
+    help_menu.add_separator()
+    help_menu.add_command(label="Check for Updates…", command=lambda: check_for_updates(root, settings, manual=True))
+    help_menu.add_checkbutton(label="Check for updates at startup", variable=settings.check_updates)
     menubar.add_cascade(label="Help", menu=help_menu)
     root.config(menu=menubar)
     root.bind("<F1>", lambda _e: show_help(root, tabs.tab(tabs.select(), "text")))
+    if settings.check_updates.get() and updates.due(settings.last_update_check):
+        root.after(2000, lambda: check_for_updates(root, settings, manual=False))   # once a day, after the window is up
     root.protocol("WM_DELETE_WINDOW", downloader.quit_app)  # confirms if an FTP session is open
     root.mainloop()
 

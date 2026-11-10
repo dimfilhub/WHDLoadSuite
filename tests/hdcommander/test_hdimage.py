@@ -3,7 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tabs.hdcommander import HdfVolume, HdfError, UnsupportedFileSystem
+from tabs.hdcommander import HdfVolume, HdfError, UnsupportedFileSystem, UnformattedPartition
+from tabs.hdcommander.volume import validate_volume_name
 from tests.helpers import make_rdb_image
 
 
@@ -12,6 +13,15 @@ class HdfVolumeTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.path = os.path.join(self.tmp.name, "t.hdf")
+
+    def test_volume_label_is_separate_from_partition_name(self):
+        with HdfVolume.create(self.path, 4, label="Games") as v:
+            self.assertEqual(v.volume_name, "Games")
+        with HdfVolume(self.path) as v:                  # still found as partition DH0
+            self.assertEqual(v.volume_name, "Games")
+        for bad in ("", "a:b", "a/b", "x" * 31):
+            with self.assertRaises(ValueError):
+                validate_volume_name(bad)
 
     def test_create_write_reopen_read(self):
         data = bytes(range(256)) * 400
@@ -81,6 +91,18 @@ class HdfVolumeTest(unittest.TestCase):
             self.assertIn(text, str(error))
         self.assertNotIn("Boot Block", str(error))                # not the cryptic block-level message
         self.assertEqual(error.short, "it uses the PFS3 file system")
+
+    def test_unformatted_partition_is_reported_and_can_be_formatted(self):
+        make_rdb_image(self.path, "DOS3")                          # what Amiberry makes: a partition, no file system
+        with self.assertRaises(UnformattedPartition) as caught:
+            HdfVolume(self.path)
+        self.assertIsInstance(caught.exception, HdfError)
+        self.assertEqual(caught.exception.partition, "DH0")
+        self.assertNotIn("Boot Block", str(caught.exception))
+        HdfVolume(self.path, "DH0", _format=True).close()
+        with HdfVolume(self.path) as v:                            # now it opens
+            v.put_bytes(b"hi", "f")
+            self.assertEqual(v.read("f"), b"hi")
 
     def test_other_unsupported_file_systems_are_named(self):
         for dostype, name in (("SFS2", "SFS"), ("FAT0", "FAT"), ("PDS3", "PFS3")):

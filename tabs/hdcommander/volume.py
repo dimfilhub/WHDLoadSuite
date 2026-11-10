@@ -34,6 +34,14 @@ class HdfError(Exception):
 _UNSUPPORTED = {b"PFS": "PFS3", b"PDS": "PFS3", b"SFS": "SFS", b"FAT": "FAT"}
 
 
+class UnformattedPartition(HdfError):
+    """The image is fine, but its partition has never been formatted (Amiberry only writes the partition table)."""
+
+    def __init__(self, path, partition):
+        self.partition = partition
+        super().__init__("The partition %s in %s has not been formatted yet." % (partition, path))
+
+
 class UnsupportedFileSystem(HdfError):
     """The image is fine, but it uses a file system that HDCommander cannot write, such as PFS3."""
 
@@ -64,6 +72,20 @@ class HdfEntry:
     comment: str = ""
 
 
+def validate_volume_name(text):
+    """Amiga volume names: 1 to 30 characters, Latin-1, no ':' or '/'. Returns the stripped name."""
+    text = text.strip()
+    if not text or len(text) > 30:
+        raise ValueError("The name must be 1 to 30 characters long.")
+    if ":" in text or "/" in text:
+        raise ValueError("The name cannot contain ':' or '/'.")
+    try:
+        text.encode("latin-1")
+    except UnicodeEncodeError:
+        raise ValueError("The name has characters outside Latin-1.")
+    return text
+
+
 def _fs(path):
     return FSString(path)
 
@@ -81,20 +103,22 @@ def _clean(path):
 
 
 class HdfVolume:
-    def __init__(self, path, partition="DH0", read_only=False, _format=False):
+    def __init__(self, path, partition="DH0", read_only=False, _format=False, _label=None):
         if _IMPORT_ERROR:
             raise HdfError("amitools is not installed (pip install amitools): %s" % _IMPORT_ERROR)
         self.path = path
         self.partition = partition
         self.read_only = read_only
+        self._label = _label or partition           # volume name given when the partition is formatted
         self._raw = self._rdisk = self._bd = self._vol = None
         self.open(_format)
 
     # ----- creating / opening -----
 
     @classmethod
-    def create(cls, path, size_mb, name="DH0", bootable=True):
-        """Create a new RDB image with one formatted FFS partition and open it."""
+    def create(cls, path, size_mb, name="DH0", bootable=True, label=None):
+        """Create a new RDB image with one formatted FFS partition and open it. `name` is the partition (drive)
+        name in the RDB; `label` is the volume name shown by Workbench (defaults to `name`)."""
         if os.path.exists(path):
             raise HdfError("already exists: %s" % path)
         args = [path, "create", "size=%dMi" % size_mb, "+", "init", "+", "add",
@@ -110,7 +134,26 @@ class HdfVolume:
                 os.remove(path)
             raise HdfError("rdbtool failed to create %s (code %s)" % (path, rc))
         # format the new partition
-        return cls(path, name, _format=True)
+        return cls(path, name, _format=True, _label=label)
+
+    @staticmethod
+    def partition_names(path):
+        """The partition names in an RDB image's partition table ([] if it cannot be read)."""
+        raw = None
+        try:
+            raw = RawBlockDevice(str(path), True)
+            raw.open()
+            rdisk = RDisk(raw)
+            rdisk.open()
+            return [p.get_drive_name().get_unicode() for p in rdisk.parts]
+        except Exception:
+            return []
+        finally:
+            try:
+                if raw is not None:
+                    raw.close()
+            except Exception:
+                pass
 
     def _check_not_a_bare_unsupported_image(self):
         """An image without a partition table that starts with a known foreign file system (e.g. a bare PFS3
@@ -141,7 +184,9 @@ class HdfVolume:
             self._bd.open()
             self._vol = ADFSVolume(self._bd)
             if _format:
-                self._vol.create(_fs(self.partition), dos_type=DOS3)
+                self._vol.create(_fs(self._label), dos_type=DOS3)
+            elif not any(self._bd.read_block(0)):
+                raise UnformattedPartition(self.path, self.partition)
             self._vol.open()
         except HdfError:
             self._teardown()

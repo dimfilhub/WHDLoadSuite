@@ -18,7 +18,8 @@ from common.paths import EMULATOR_DIR
 
 from . import betterwb, transfer, whdinstall, workbench
 from .browse import HdfLocation, HostLocation, human, sorted_entries
-from .volume import HdfError, HdfVolume, UnsupportedFileSystem
+from .volume import HdfError, HdfVolume, UnsupportedFileSystem, UnformattedPartition, \
+    validate_volume_name
 
 APP_NAME = "HDCommander"
 TAB_LABEL = f"{APP_NAME} (experimental)"           # what the tab is called in the window
@@ -246,22 +247,42 @@ class HdCommanderTab(ttk.Frame):
                                    256, 4, MAX_IMAGE_MB, heading="New image")
         if not size:
             return
+        name = dialogs.ask_text(self, "New image", "Partition (drive) name:", initial="DH0",
+                                heading="New image", validator=validate_volume_name)
+        if not name:
+            return
+        label = dialogs.ask_text(self, "New image", "Volume name (shown in Workbench):", initial=name,
+                                 heading="New image", validator=validate_volume_name)
+        if not label:
+            return
         try:
             if os.path.exists(path):          # the save dialog already asked about overwriting
                 os.remove(path)
-            self._set_volume(HdfVolume.create(path, size), path)
+            self._set_volume(HdfVolume.create(path, size, name=name, label=label), path)
             self.status.set(f"Created {path} ({size} MB). The image is empty: it needs Workbench/Kickstart to boot.")
         except (HdfError, OSError) as exc:
             self.error(str(exc))
 
     def open_image(self, path, quiet=False):
         try:
-            self._set_volume(HdfVolume(str(path)), str(path))
+            names = HdfVolume.partition_names(path)
+            # DH0 if the image has it, otherwise its first partition (an image made here with another name)
+            partition = "DH0" if (not names or "DH0" in names) else names[0]
+            self._set_volume(HdfVolume(str(path), partition), str(path))
         except UnsupportedFileSystem as exc:
             if quiet:
                 self.status.set(f"Could not reopen the last image: {exc.short}, and only OFS/FFS images can be written.")
             else:
                 dialogs.message(self, APP_NAME, str(exc), heading=f"{exc.fs} images are not supported")
+        except UnformattedPartition as exc:
+            if quiet:
+                self.status.set(f"Could not reopen the last image: {exc}")
+            elif dialogs.confirm(self, APP_NAME, f"{exc}\n\nFormat {exc.partition} now (FFS)? Its contents are empty, "
+                                 "so nothing is lost.", yes="Format", no="Cancel", heading="Unformatted partition"):
+                try:
+                    self._set_volume(HdfVolume(str(path), exc.partition, _format=True), str(path))
+                except (HdfError, OSError) as err:
+                    self.error(str(err))
         except HdfError as exc:
             if quiet:
                 self.status.set(f"Could not reopen the last image: {exc}")

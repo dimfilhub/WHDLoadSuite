@@ -19,7 +19,7 @@ The window has four tabs and two menus.
 - **Downloader**: browse and download the Retroplay WHDLoad packs from the internet.
 - **HDCommander (experimental)**: a two-pane file manager for Amiga hard disk images. Still being tested; see its page.
 - **Settings menu**: **Browser…**, **Builder…** and **Amiberry…** open the [settings windows](help:settings).
-- **Help menu**: this Help (press F1 for the page of the tab you are on) and **About WHDLoadSuite…**.
+- **Help menu**: this Help (press F1 for the page of the tab you are on) **About WHDLoadSuite…**, and [update checks](help:about).
 
 ## Before your first game
 

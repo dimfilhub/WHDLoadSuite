@@ -26,8 +26,14 @@ HDCommander is a two-pane file manager for **Amiga hard disk images** (`.hdf` fi
 ## Buttons and controls
 
 - **Open…:** opens an `.hdf` image.
-- **New…:** creates an empty image; you give its file name and its size in MB (4 to the maximum). A new image is empty: it needs Workbench and a Kickstart to start, which you supply yourself.
+- **New…:** creates an empty image; you give its file name, its size in MB (4 to the maximum), the partition (drive) name and the volume name Workbench shows (up to 30 characters each; `DH0` by default). Images are opened by their `DH0` partition, or their first partition if there is no `DH0`. A new image is empty: it needs Workbench and a Kickstart to start, which you supply yourself.
 - **Close:** closes the image.
+
+### Images made in Amiberry
+
+An image made in Amiberry (or another emulator) has a partition table but its partitions are **not formatted** yet. When you open one, HDCommander says the partition has not been formatted and offers to **format it now** (FFS). Nothing is lost, as the partition is empty. HDCommander opens and formats only the first partition, `DH0`.
+
+Images that use the **PFS3**, SFS or FAT file system are **not supported**: HDCommander only reads and writes OFS and FFS. Use **New…** to make an image it can work with.
 - **Make bootable…:** installs Amiga Workbench 3.1 into the image from your original floppy disk images. See [Making an image bootable](help:hd-boot).
 - **Install BetterWB…:** adds the BetterWB add-on to an image that has Workbench 3.1. See [WHDLoad and BetterWB in an image](help:hd-whdload).
 - **Install WHDLoad…:** installs the official WHDLoad distribution into the image. See [WHDLoad and BetterWB in an image](help:hd-whdload).

@@ -263,15 +263,25 @@ class GuiTabTest(unittest.TestCase):
     def test_new_image_dialog_asks_size(self):
         path = self.dir / "new.hdf"
         with mock.patch.object(gui_tab.filedialog, "asksaveasfilename", return_value=str(path)), \
-                mock.patch.object(gui_tab.dialogs, "ask_integer", return_value=8) as ask:
+                mock.patch.object(gui_tab.dialogs, "ask_integer", return_value=8) as ask, \
+                mock.patch.object(gui_tab.dialogs, "ask_text", side_effect=["DH1", "Games"]):
             self.tab.new_dialog()
         self.assertTrue(path.exists())
+        self.assertEqual(self.tab.volume.volume_name, "Games")
+        self.assertEqual(self.tab.volume.partition, "DH1")
+        self.tab.open_image(str(path))                       # reopens although the partition is not DH0
+        self.assertEqual(self.tab.volume.partition, "DH1")
         self.assertEqual(self.tab.image_var.get(), str(path))
         self.assertEqual(ask.call_args[0][3:6], (256, 4, gui_tab.MAX_IMAGE_MB))   # default, min, max
         other = self.dir / "other.hdf"
         with mock.patch.object(gui_tab.filedialog, "asksaveasfilename", return_value=str(other)), \
                 mock.patch.object(gui_tab.dialogs, "ask_integer", return_value=None):
             self.tab.new_dialog()                                                 # size prompt cancelled
+        self.assertFalse(other.exists())
+        with mock.patch.object(gui_tab.filedialog, "asksaveasfilename", return_value=str(other)), \
+                mock.patch.object(gui_tab.dialogs, "ask_integer", return_value=8), \
+                mock.patch.object(gui_tab.dialogs, "ask_text", return_value=None):
+            self.tab.new_dialog()                                                 # name prompt cancelled
         self.assertFalse(other.exists())
 
     def test_errors_and_notices_use_amiga_dialogs(self):
@@ -447,6 +457,20 @@ class GuiTabTest(unittest.TestCase):
         self.assertEqual(dlg.calls[0]["heading"], "PFS3 images are not supported")
         self.assertIn("OFS and FFS", dlg.calls[0]["message"])
         self.assertIn("New", dlg.calls[0]["message"])
+
+    def test_opening_an_unformatted_image_offers_to_format_it(self):
+        img = self.dir / "blank.hdf"
+        make_rdb_image(img, "DOS3")
+        dlg = Answers({"HDCommander": False})
+        with mock.patch.object(gui_tab.dialogs, "choose", dlg):
+            self.tab.open_image(str(img))
+        self.assertIsNone(self.tab.volume)                          # declined: nothing changed
+        self.assertEqual(dlg.calls[0]["heading"], "Unformatted partition")
+        self.assertIn("DH0", dlg.calls[0]["message"])
+        dlg = Answers({})                                            # first button: Format
+        with mock.patch.object(gui_tab.dialogs, "choose", dlg):
+            self.tab.open_image(str(img))
+        self.assertIsNotNone(self.tab.volume)
 
     def test_reopening_a_pfs3_image_at_startup_only_sets_the_status(self):
         pfs = self.dir / "pfs.hdf"

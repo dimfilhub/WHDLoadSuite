@@ -55,7 +55,12 @@ class AppSettings:
         self.launch_screen = tk.BooleanVar(master, value=bool(raw.get("launch_screen", True)))
         image = raw.get("launch_image")
         self.launch_image = tk.StringVar(master, value=image if image in gamebase.MODES else "best")
-        for var in (self.launch_screen, self.launch_image):
+        self.check_updates = tk.BooleanVar(master, value=bool(raw.get("check_updates", True)))   # look for a new release at startup
+        last = raw.get("last_update_check")
+        self.last_update_check = float(last) if isinstance(last, (int, float)) and not isinstance(last, bool) else 0.0
+        skipped = raw.get("skipped_version")
+        self.skipped_version = skipped if isinstance(skipped, str) else ""                      # a release the user said no to
+        for var in (self.launch_screen, self.launch_image, self.check_updates):
             var.trace_add("write", lambda *_: self.save_settings())
         options = Options.from_dict(raw.get("amiberry_options"))
         self.keyboard = tk.StringVar(master, value=options.keyboard)       # "a".."d", or "" for none
@@ -76,6 +81,9 @@ class AppSettings:
                                                  "gamebase_dir": self.gamebase_dir.get(),
                                                  "launch_screen": self.launch_screen.get(),
                                                  "launch_image": self.launch_image.get(),
+                                                 "check_updates": self.check_updates.get(),
+                                                 "last_update_check": self.last_update_check,
+                                                 "skipped_version": self.skipped_version,
                                                  "amiberry_options": asdict(self.amiberry_options())}))
         except OSError:
             pass

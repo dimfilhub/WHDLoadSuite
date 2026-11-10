@@ -4,6 +4,7 @@
 
 - **"Amiberry not found."** Put Amiberry in the `emulator` folder, or choose it in **Settings > Amiberry… > Amiberry folder**. See [The emulator (Amiberry)](help:emulator).
 - **The emulator opens and complains about a ROM.** A Kickstart is missing. Check **Settings > Amiberry… > Kickstart ROMs**. See [Kickstart ROMs](help:kickstarts).
+- **"Could not check for updates."** The app could not reach GitHub. Check your internet connection, or look at the releases page yourself (see [About and credits](help:about)).
 - **"Could not download WHDLoad."** The first launch downloads WHDLoad from whdload.de and Aminet; it needs the internet. Try **Update now** in **Settings > Amiberry…** later.
 - **"Select exactly one game."** **Launch in Amiberry** needs one selected row; **Launch to test** needs exactly one ticked game.
 - **"X runs from a prepared drive: prepare it first."** It is normally prepared automatically. If it is not, check that `work/Template_WHDLoad` is complete. See [Prepared drives](help:prepared).

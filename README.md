@@ -116,7 +116,7 @@ Browser, turn them into games with the Builder, download more with the Downloade
 disk image with HDCommander (experimental). The **Settings** menu holds all folder choices, in a window for each part of the app:
 **Browser…** (the downloads folder), **Builder…** (the work folder, the prepared-games folder and the executables
 folder) and **Amiberry…** (where Amiberry is, its data folder, how a game starts and the launch screen's pictures), each with a short note on what it is. The Amiberry window has two columns: Amiberry, its data, the Kickstart ROMs and the game database on the left, the launch choices and the launch screen on the right. The Downloader
-saves into the downloads folder, so changing one changes the other. The **Help** menu opens the Help window (F1 opens it at the page of the tab you are on), and the version info. The Help has a page for every tab, button and setting, and for folders, the emulator and Kickstart ROMs; its pages are the Markdown files in `help/`, listed in `help/contents.json`.
+saves into the downloads folder, so changing one changes the other. The **Help** menu opens the Help window (F1 opens it at the page of the tab you are on), the version info, and **Check for Updates…**: the app also looks once a day, at startup, whether a newer release exists on GitHub and tells you (it never downloads or installs anything; switch it off with **Check for updates at startup**). The Help has a page for every tab, button and setting, and for folders, the emulator and Kickstart ROMs; its pages are the Markdown files in `help/`, listed in `help/contents.json`.
 
 ### Browser
 
@@ -181,8 +181,10 @@ Browse and download the `/Retroplay WHDLoad Packs` folder on the grandis.nu FTP 
 A dual-pane file manager (Norton Commander style) for Amiga hard disk images (`.hdf`): host files on the left, the
 image on the right. Needs `amitools` (see `requirements.txt`); images use OFS/FFS, so keep them under about 4 GB.
 
-- **Open…** an existing `.hdf` or **New…** to create one (size in MB). The last image is remembered. A new image is
+- **Open…** an existing `.hdf` or **New…** to create one (size in MB, partition name and volume name). The last image is remembered. A new image is
   empty: it needs Workbench and a Kickstart to boot, which you supply yourself.
+  An image made in Amiberry has unformatted partitions: opening one offers to format `DH0` (FFS). PFS3, SFS and FAT
+  images are not supported.
 - The left pane starts in the downloads folder. Double-click or Enter opens a folder (or `..`), Backspace goes up.
 - Click a file list or its title bar (**Host** / **Image**) to make it the active pane (orange bar). Select one or more
   rows, then **Copy (F5)** or **Move (F6)** from the active pane to the other one. These copy files exactly as they are (folders recursively), `.lha` archives included.

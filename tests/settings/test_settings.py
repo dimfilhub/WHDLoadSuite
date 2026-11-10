@@ -53,6 +53,20 @@ class AppSettingsTest(unittest.TestCase):
         self.assertEqual((again.launch_screen.get(), again.launch_image.get(), again.gamebase_dir.get()),
                          (False, "cover", str(self.dir / "gb")))
 
+    def test_the_update_check_choices_are_remembered(self):
+        s = AppSettings(ROOT)
+        self.assertEqual((s.check_updates.get(), s.last_update_check, s.skipped_version), (True, 0.0, ""))
+        s.check_updates.set(False)
+        s.last_update_check, s.skipped_version = 1234.5, "2.0.0"
+        s.save_settings()
+        again = AppSettings(ROOT)
+        self.assertEqual((again.check_updates.get(), again.last_update_check, again.skipped_version), (False, 1234.5, "2.0.0"))
+
+    def test_junk_update_settings_fall_back(self):
+        self.file.write_text(json.dumps({"last_update_check": "yesterday", "skipped_version": 3}))
+        s = AppSettings(ROOT)
+        self.assertEqual((s.last_update_check, s.skipped_version), (0.0, ""))
+
     def test_a_bad_picture_choice_or_a_vanished_gamebase_folder_falls_back(self):
         self.file.write_text(json.dumps({"launch_image": "poster", "gamebase_dir": str(self.dir / "gone")}))
         s = AppSettings(ROOT)
