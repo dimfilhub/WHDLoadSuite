@@ -25,7 +25,9 @@ def apply_theme(root):
     style.configure("primary.TButton", background="white", foreground=WB_BLUE, lightcolor="white", darkcolor="white",
                     focuscolor="white")           # the main action of a tab
     style.map("primary.TButton", background=[("active", "#cce4ff"), ("disabled", bg)],
-              foreground=[("disabled", "#9dbde6")])
+              foreground=[("disabled", "#9dbde6")],
+              lightcolor=[("disabled", bg)], darkcolor=[("disabled", bg)],   # or it keeps a thick white edge
+              focuscolor=[("disabled", bg)])
     style.configure("TEntry", fieldbackground="white", foreground="blue")
     style.configure("Treeview", background="white", fieldbackground="white", foreground="black",
                     rowheight=22)
