@@ -188,7 +188,7 @@ class HdCommanderTab(ttk.Frame):
         self.test_button = ttk.Button(top, text="Test in emulator", command=self.test_image)
         self.test_button.pack(side="left", padx=(10, 2))
         if self._on_quit:
-            ttk.Button(top, text="Quit", style="quit.TButton", command=self._on_quit).pack(side="left", padx=(10, 0))
+            ttk.Button(top, text="Quit", command=self._on_quit).pack(side="left", padx=(10, 0))
 
         bottom = ttk.Frame(self, padding=(6, 2))
         bottom.pack(side="bottom", fill="x")

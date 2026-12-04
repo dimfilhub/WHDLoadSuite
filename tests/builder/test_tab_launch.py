@@ -185,6 +185,9 @@ class LaunchButtonTest(unittest.TestCase):
             self.tab.start_bundle()
             self.wait_for_worker()
         prepare.assert_called_once()
+        self.assertEqual(int(self.tab.log.cget("height")), 14)     # grown, and still open to read the results
+        self.tab.refresh()
+        self.assertEqual(int(self.tab.log.cget("height")), 4)
         log = self.tab.log.get("1.0", "end")
         self.assertIn("Alien_v1.0.lha: prepared its drive first", log)
         self.assertIn("Alien_v1.0.lha: ok: %s" % Path("/out/A.app"), log)

@@ -82,7 +82,8 @@ class DownloaderTab(ttk.Frame):
 
     def update_state(self):
         self.connection.set_state(self.connected, self.connecting)
-        self.actions.set_state(self.connected and not self.busy, self.busy)
+        self.actions.set_state(self.connected and not self.busy and self.tree.has_ticks, self.busy)
+        self.progress.set_active(self.busy)
 
     def set_busy(self, busy):
         self.busy = busy
@@ -127,6 +128,7 @@ class DownloaderTab(ttk.Frame):
                 text += (f"  |  Filters keep {len(kept)} of {len(files)} file(s), {human(loose + sum(f[1] for f in kept))}"
                          + (" so far" if pending or totals.unavailable else ""))
         self.actions.set_selection(text, self.tree.has_ticks)
+        self.update_state()     # Download is only for something ticked
         if self.connected:
             self.sizer.start(self.connection.credentials(), self.gen, lambda gen: gen == self.gen)
 

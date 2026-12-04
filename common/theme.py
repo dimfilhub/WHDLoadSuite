@@ -22,9 +22,10 @@ def apply_theme(root):
                     lightcolor=bg, darkcolor=bg, focuscolor=bg)
     style.map("TButton", background=[("active", "#3377cc"), ("disabled", bg)],
               foreground=[("disabled", "#9dbde6")])
-    style.configure("quit.TButton", background="#c62828", lightcolor="#c62828", darkcolor="#c62828",
-                    focuscolor="#c62828")
-    style.map("quit.TButton", background=[("active", "#e53935"), ("disabled", "#c62828")])
+    style.configure("primary.TButton", background="white", foreground=WB_BLUE, lightcolor="white", darkcolor="white",
+                    focuscolor="white")           # the main action of a tab
+    style.map("primary.TButton", background=[("active", "#cce4ff"), ("disabled", bg)],
+              foreground=[("disabled", "#9dbde6")])
     style.configure("TEntry", fieldbackground="white", foreground="blue")
     style.configure("Treeview", background="white", fieldbackground="white", foreground="black",
                     rowheight=22)

@@ -7,7 +7,7 @@ The Builder tests games and builds standalone programs from them. It works on th
 - **A top row** with how many archives were found, how many are ticked, a **Select all** tick box and the buttons **Clear selection** and **Refresh list**.
 - **The archive list**, titled *Archives (select the ones to launch or build)*. Games are grouped by their first letter. Each row has a box in front of it: ☐ not ticked, ☑ ticked, and for a letter ⊟ when only some of its games are ticked.
 - **A progress bar**, then a **Log** line with the current status, and a colour legend: *Needs preparation*, *Prepared*, *Executable built*.
-- **The log** itself: what happened to each game.
+- **The log** itself: what happened to each game. It is small until you build, then it grows so you can follow the build; it shrinks again when the list is refreshed (**Refresh list**, or coming back to the tab).
 - **Four buttons** at the bottom: **Launch to test**, **Build App** (macOS) or **Build Exe** (Windows and Linux), **Clear Prepared** and **Quit**.
 
 ## What you can do

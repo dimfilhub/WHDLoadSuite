@@ -5,6 +5,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import font as tkfont, messagebox, ttk
 
+from common.dialogs import DARK_BLUE
 from common.gamepaths import EXECUTABLE_COLOUR, NEEDS_PREP_COLOUR, PREPARED_COLOUR, STATE_LABELS, build_state, game_name
 from tabs.settings.settings import KIND
 
@@ -13,6 +14,7 @@ from .launcher import GameLauncher
 
 APP_NAME = "Builder"
 UNCHECKED, CHECKED, PARTIAL = "☐", "☑", "⊟"
+LOG_LINES, LOG_LINES_BUILDING = 4, 14      # small until there is a build to follow
 
 
 class BuilderTab(ttk.Frame):
@@ -76,14 +78,15 @@ class BuilderTab(ttk.Frame):
                             ("Executable built", EXECUTABLE_COLOUR)):
             tk.Label(legend, text=f"■ {text}", foreground=color, background="white").pack(side="left", padx=4)
 
-        self.log = tk.Text(self, height=14, state="disabled", wrap="word")
+        self.log = tk.Text(self, height=LOG_LINES, state="disabled", wrap="word", background=DARK_BLUE, foreground="white",
+                           borderwidth=0, highlightthickness=0, padx=8, pady=4)
         self.log.grid(row=4, column=0, columnspan=3, sticky="ew", pady=4)
 
         btns = ttk.Frame(self)
         btns.grid(row=5, column=0, columnspan=3, pady=(20, 12))  # equal gap to the log (+4) and the window edge (+12)
         self.launch_btn = self._button(btns, "Launch to test", self.launch)
         self.launch_btn.pack(side="left")
-        self.exe_btn = self._button(btns, f"Build {KIND}", self.start_bundle)
+        self.exe_btn = self._button(btns, f"Build {KIND}", self.start_bundle, style="primary.TButton")
         self.exe_btn.pack(side="left", padx=6)
         self.clear_btn = self._button(btns, "Clear Prepared", self.clear, style="clear.TButton")
         self.clear_btn.pack(side="left", padx=(18, 0))
@@ -102,6 +105,8 @@ class BuilderTab(ttk.Frame):
 
     def refresh(self):
         """Re-scan the downloads folder: the ticked archives and open letter groups survive."""
+        if not (self.worker and self.worker.is_alive()):
+            self.log.config(height=LOG_LINES)         # the last build's results have been seen
         old = self.archives
         ticked = {old[int(i)] for i in self.tree.selection()}
         opened = {self.tree.item(g, "text")[2:] for g in self.tree.get_children() if self.tree.item(g, "open")}
@@ -274,6 +279,7 @@ class BuilderTab(ttk.Frame):
                                                   "in Settings > Amiberry….")
             return
         self.clear_log()
+        self.log.config(height=LOG_LINES_BUILDING)
         todo = [self.archives[i] for i in self.selected_indices()]
         self.save_settings()
         self.set_busy(True)

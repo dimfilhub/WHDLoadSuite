@@ -83,6 +83,13 @@ class LaunchButtonTest(unittest.TestCase):
         self.tab.clear()
         self.assertEqual(self.tab.empty.winfo_manager(), "")
 
+    def test_return_on_the_list_and_find_are_bound(self):
+        self.assertTrue(self.tab.tree.bind("<Return>"))
+        with mock.patch.object(self.tab, "winfo_viewable", return_value=True), \
+                mock.patch.object(self.tab.search_entry, "focus_set") as focus:
+            self.tab.focus_search()
+        focus.assert_called_once()
+
     def test_a_click_selects_only_that_row(self):
         paths = [g.path for g in self.tab.rows]
         self.click(0)
@@ -206,18 +213,11 @@ class LaunchButtonTest(unittest.TestCase):
         self.assertEqual(done, [])
         self.assertIn("Amiberry not found", self.messagebox.showerror.call_args[0][1])
 
-    def test_the_button_is_in_the_top_bar_next_to_send_to_builder(self):
-        top = self.tab.launch_btn.master
-        self.assertEqual(top.pack_info()["side"], "top")                         # the button row, not the bottom bar
-        labels = [w.cget("text") for w in top.pack_slaves() if w.winfo_class() in ("TButton", "Button")]
-        self.assertEqual(set(labels), {"Launch in Amiberry", "Review selection", "Clear selection", "Refresh"})
-        self.assertNotIn("Export CSV…", labels)                                  # that button is gone
-        self.assertEqual(self.tab.launch_btn.pack_info()["side"], "right")
-        sent = BrowserTab(ROOT, self.downloads, self.folders, on_send=lambda paths: None, settings=self.settings)
-        self.addCleanup(sent.destroy)
-        order = [w.cget("text") for w in sent.launch_btn.master.pack_slaves() if w.winfo_class() == "TButton" and w.pack_info()["side"] == "right"]
-        self.assertEqual(order[:2], ["Send to Builder", "Launch in Amiberry"])   # packed right: Send first, Launch to its left
-        self.assertNotIn("Launch in Amiberry", [w.cget("text") for w in sent.status.master.pack_slaves() if w.winfo_class() == "TButton"])
+    def test_launch_is_the_main_button_of_the_preview_and_not_in_the_top_bar(self):
+        self.assertIs(self.tab.launch_btn.master, self.tab.preview_buttons)
+        self.assertEqual(str(self.tab.launch_btn.cget("style")), "primary.TButton")
+        top = [w.cget("text") for w in self.tab._bars[1].pack_slaves() if w.winfo_class() == "TButton"]
+        self.assertEqual(set(top), {"Review selection", "Clear selection", "Refresh"})
 
     def test_the_filters_and_the_buttons_have_a_row_each_and_the_window_may_not_get_narrower_than_either(self):
         filters, buttons = self.tab._bars

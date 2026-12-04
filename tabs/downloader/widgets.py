@@ -47,6 +47,8 @@ class ConnectionPanel(ttk.LabelFrame):
         ttk.Label(self, text="Enter your credentials and click Connect.\n"
                              "Note: the free FTP account uses username \"ftp\" and password \"ftp\".",
                   foreground="#cfe0f5").grid(row=2, column=0, columnspan=6, sticky="w", pady=(6, 0))
+        self._led_frame = led_frame
+        self._form = [w for w in self.grid_slaves() if w not in (led_frame, self.button)]
 
     def credentials(self):
         try:
@@ -60,7 +62,11 @@ class ConnectionPanel(ttk.LabelFrame):
 
     def set_state(self, connected, connecting):
         self.led.itemconfig(self.led_dot, fill="green" if connected else "red")
-        self.led_label.config(text="Connected" if connected else "Disconnected")
+        self.led_label.config(text=f"Connected to {self.host.get()}" if connected else "Disconnected")
+        for field in self._form:                       # once connected the form is only in the way
+            field.grid_remove() if connected else field.grid()
+        self._led_frame.grid(row=0, column=0 if connected else 5)
+        self.button.grid(row=0 if connected else 1, column=1 if connected else 5, pady=0 if connected else (6, 0))
         self.button.config(text="Disconnect" if connected else "Connect",
                            state="disabled" if connecting else "normal")
 
@@ -261,13 +267,13 @@ class ActionBar(ttk.Frame):
         self.total_text = tk.StringVar()
         self.select_btn = ttk.Button(self, width=BUTTON_WIDTH, text="Select all", command=on_select)
         self.select_btn.pack(side="left")
-        self.download_btn = ttk.Button(self, width=BUTTON_WIDTH, text="Download selected", command=on_download, state="disabled")
+        self.download_btn = ttk.Button(self, width=BUTTON_WIDTH, text="Download selected", style="primary.TButton", command=on_download, state="disabled")
         self.download_btn.pack(side="left", padx=6)
         self.cancel_btn = ttk.Button(self, width=BUTTON_WIDTH, text="Cancel", command=on_cancel, state="disabled")
         self.cancel_btn.pack(side="left")
         self.filter_btn = ttk.Button(self, width=BUTTON_WIDTH, text="Filters…", command=on_filter)
         self.filter_btn.pack(side="left", padx=6)
-        ttk.Button(self, width=BUTTON_WIDTH, text="Quit", style="quit.TButton", command=on_quit).pack(side="right")
+        ttk.Button(self, width=BUTTON_WIDTH, text="Quit", command=on_quit).pack(side="right")
 
     def set_state(self, can_download, busy):
         self.download_btn.config(state="normal" if can_download else "disabled")
@@ -287,11 +293,17 @@ class ProgressPanel(ttk.Frame):
     def __init__(self, master):
         super().__init__(master)
         self._file = ttk.Progressbar(self, mode="determinate")
-        self._file.pack(fill="x", pady=(4, 0))
-        self._overall = ttk.Progressbar(self, mode="determinate")
-        self._overall.pack(fill="x", pady=(4, 0))
+        self._overall = ttk.Progressbar(self, mode="determinate")   # both are shown only while downloading
         self._status = tk.StringVar(value="")
-        ttk.Label(self, textvariable=self._status, anchor="w").pack(fill="x", pady=(2, 10))
+        self._label = ttk.Label(self, textvariable=self._status, anchor="w")
+        self._label.pack(fill="x", pady=(2, 10))
+
+    def set_active(self, active):
+        for bar in (self._file, self._overall):
+            if not active:
+                bar.pack_forget()
+            elif not bar.winfo_manager():
+                bar.pack(fill="x", pady=(4, 0), before=self._label)
 
     def set_status(self, text):
         self._status.set(text)

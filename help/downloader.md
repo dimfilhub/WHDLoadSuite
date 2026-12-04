@@ -6,11 +6,11 @@ The Downloader browses the **Retroplay WHDLoad Packs** on the grandis.nu FTP ser
 
 ## What you see
 
-- **Connection** at the top: **Host**, **Port**, **Use FTPS (TLS)**, **Username**, **Password**, a **Connect** button and a status light that reads *Connected* or *Disconnected*.
+- **Connection** at the top: **Host**, **Port**, **Use FTPS (TLS)**, **Username**, **Password**, a **Connect** button and a status light that reads *Connected* or *Disconnected*. Once connected, the box folds to one line with the light and **Disconnect**.
 - **A folder tree** with a tick box for every folder and file, and a **Size** column. It is empty until you connect.
 - **Download to**: the destination folder, with a **Browse...** button.
 - **A bar of buttons**: **Select all**, **Download selected**, **Cancel**, **Filters…** and **Quit**, with the total size of what is ticked.
-- **Two progress bars**: the current file and the overall download.
+- **A status line**, with two progress bars (the current file and the overall download) while downloading.
 
 ## What you can do
 
@@ -28,7 +28,7 @@ The Downloader browses the **Retroplay WHDLoad Packs** on the grandis.nu FTP ser
 - **Connect / Disconnect:** opens or closes the session.
 - **Browse...:** chooses the destination folder. This **is** the shared downloads folder: changing it changes it for the Browser, the Builder and HDCommander too.
 - **Select all / Clear:** ticks everything, or clears every tick.
-- **Download selected:** copies the ticked files to the destination, in the same folder layout as the server. Files that already exist with the same size are skipped, so an interrupted download can simply be started again.
+- **Download selected** (available once you are connected and have ticked something): copies the ticked files to the destination, in the same folder layout as the server. Files that already exist with the same size are skipped, so an interrupted download can simply be started again.
 - **Cancel:** stops the download.
 - **Filters… / Filters (on)…:** opens the [filters window](help:filters); the button reads *Filters (on)…* while a filter is active.
 - **Quit:** closes the app (it asks first if you are connected).

@@ -128,13 +128,14 @@ parsed into title, version, language, platform, memory, media, other tags and ID
 - **Latest version only** keeps just the newest version of each game variant.
 - **Only entries without ID** shows archives whose name has no ID.
 - **Clear filters** resets the search and all filters.
-- Click a column heading to sort, click again to reverse. Double-click a row to reveal the file in Finder/Explorer.
+- Click a column heading to sort, click again to reverse. Double-click a row to reveal the file in Finder/Explorer. **Cmd+F** (Ctrl+F elsewhere) jumps to Search, and **Return** in the list launches the selected game.
 - Archives are grouped by the first character of the title (0-9, A-Z); the groups start collapsed (they open automatically while searching or reviewing the selection).
 - **Selecting**: a click selects only that row (click it again to unselect it), **Cmd+click** (Ctrl+click on Windows and Linux) adds or removes a single row, and **Shift+click** selects the range from the last clicked row. Selected rows are shown in bold on a light blue background.
 - **Review selection** lists only the selected rows (the filters are ignored while it is on). **Send to Builder** ticks those archives on the Builder tab; with nothing selected it sends all listed archives, after a confirmation warning. Only `.lha` files can be launched or built.
-- **Launch in Amiberry** (top bar, next to **Send to Builder**) runs the one selected game (click its row) in Amiberry, like **Launch to test** in the Builder. The launch screen (see below) comes first, and tells you when the game needs a prepared drive, which is made before it starts.
+- **Launch in Amiberry** (in the preview on the right) runs the one selected game (click its row) in Amiberry, like **Launch to test** in the Builder. The launch screen (see below) comes first, and tells you when the game needs a prepared drive, which is made before it starts.
 - The **Status** column says in words what the row colour means (*Needs prep*, *Prepared*, *Built*, *In Builder*). Row colours (the same as in the Builder): **orange** = the game needs a prepared drive and has none yet, **green** = it has one, **blue** = a standalone executable was built, **dark gold** = ticked in the Builder. Games with no colour run straight from their `.lha` and need nothing.
-- A **preview** on the right shows the selected game's screenshot or cover (from the GamebaseAmiga folder in **Settings > Amiberry…**), with **Launch in Amiberry** and **Send to Builder** buttons.\n- **Refresh** rescans the downloads folder (this also happens when you open the tab).
+- A **preview** on the right shows the selected game's screenshot or cover (from the GamebaseAmiga folder in **Settings > Amiberry…**), with **Launch in Amiberry** and **Send to Builder** buttons.
+- **Refresh** rescans the downloads folder (this also happens when you open the tab).
 
 ### Builder
 
@@ -143,7 +144,7 @@ Test and build the games found in the downloads folder.
 - The folders are chosen in the **Settings** menu and remembered between runs: **Builder…** (work, prepared games and executables folders).
 - Tick the archives to use (**Select all** ticks everything). **Launch to test** and **Build App/Exe** only work on ticked archives; with nothing ticked they show a message asking you to select items first.
 - **Launch to test** runs the game in Amiberry, straight from its `.lha`, after the launch screen (see below). The first launch downloads WHDLoad.
-- **Build App** (macOS) / **Build Exe** (Windows/Linux) builds a standalone executable of each ticked game in `Executables/`, using Amiberry (see above), with a progress bar and log.
+- **Build App** (macOS) / **Build Exe** (Windows/Linux) builds a standalone executable of each ticked game in `Executables/`, using Amiberry (see above), with a progress bar and a log that grows while you build.
 - The few games listed in `common/amiberry_overrides.json` run from a prepared drive instead (`Whdload/<Game>/`, made from `Template_WHDLoad`). Launch and Build make it automatically the first time; nothing has to be done by hand. **Launch to test** (and the Browser's **Launch in Amiberry**) tells you first, on the launch screen, and lets you cancel; **Build App** prepares as part of the build and says so in the log. Colours: a game that needs a drive is **orange** until it has one, then **green**; a built executable is **blue**; every other game has no colour, because it needs nothing.
 - **Clear Prepared** deletes the prepared drives in `Whdload` (for example after changing `Template_WHDLoad`); they are made again when needed.
 - **Refresh list** rescans the downloads folder.
@@ -167,12 +168,12 @@ The window shown when you launch a game from the Browser or the Builder (**Launc
 
 Browse and download the `/Retroplay WHDLoad Packs` folder on the grandis.nu FTP server into the downloads folder.
 
-- **Connect** with the pre-filled free account (`ftp` / `ftp`); optional FTPS (TLS).
+- **Connect** with the pre-filled free account (`ftp` / `ftp`); optional FTPS (TLS). Once connected, the connection box folds to one line.
 - Open folders with the arrow to browse them (loaded lazily). Click a row or press Space to tick it; ticking a folder ticks everything inside it.
 - The total size of the selection is shown live; folder sizes are measured in the background.
 - Files already in the downloads folder show in green, missing ones in red.
 - **Filters…** limits what is downloaded from the ticked folders by search, language, platform, memory, media, other tags, latest version or entries without ID, with a live count and size of the files kept. Only matching files are fetched; files you tick yourself are always downloaded.
-- **Download selected** mirrors the server layout under the downloads folder, skips files that already exist with the same size, and shows per-file and overall progress. **Cancel** stops and removes the partly downloaded file.
+- **Download selected** (available once something is ticked) mirrors the server layout under the downloads folder, skips files that already exist with the same size, and shows per-file and overall progress while it runs. **Cancel** stops and removes the partly downloaded file.
 
 ### HDCommander (experimental)
 

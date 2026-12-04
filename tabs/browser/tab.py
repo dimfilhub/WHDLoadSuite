@@ -75,7 +75,10 @@ class BrowserTab(ttk.Frame):
         filters = ttk.Frame(self, padding=(6, 6, 6, 0))
         filters.pack(fill="x")
         ttk.Label(filters, text="Search:").pack(side="left")
-        ttk.Entry(filters, textvariable=self.search, width=28).pack(side="left", padx=4)
+        self.search_entry = ttk.Entry(filters, textvariable=self.search, width=28)
+        self.search_entry.pack(side="left", padx=4)
+        find_key = "<Command-f>" if sys.platform == "darwin" else "<Control-f>"
+        self.winfo_toplevel().bind(find_key, self.focus_search, add="+")
         ttk.Checkbutton(filters, text="Latest version only", variable=self.group_latest,
                         command=self.refresh).pack(side="left", padx=10)
         ttk.Checkbutton(filters, text="Only entries without ID", variable=self.noid).pack(side="left")
@@ -84,12 +87,10 @@ class BrowserTab(ttk.Frame):
         top.pack(fill="x")
         self._bars = (filters, top)
         if self._on_quit:
-            ttk.Button(top, text="Quit", style="quit.TButton", command=self._on_quit).pack(side="right", padx=(4, 0))
+            ttk.Button(top, text="Quit", command=self._on_quit).pack(side="right", padx=(4, 0))
         if self._on_send:
             ttk.Button(top, text="Send to Builder", command=self.send).pack(side="right", padx=4)
         if self._settings is not None and self.folders:
-            self.launch_btn = ttk.Button(top, text="Launch in Amiberry", command=self.launch)
-            self.launch_btn.pack(side="right", padx=4)
             self.launcher = GameLauncher(self, self._settings, lambda text: self.status.config(text=text),
                                          self._launch_failed, self.restyle, title="Launch in Amiberry")
         self.review_btn = ttk.Button(top, text="Review selection", command=self.toggle_review)
@@ -145,6 +146,8 @@ class BrowserTab(ttk.Frame):
         self.empty = tk.Label(self.tree, background="white", foreground="black", justify="center")   # shown over an empty list
         self.tree.bind("<Button-1>", self.toggle)
         self.tree.bind("<Double-1>", self.reveal)
+        if self._settings is not None and self.folders:
+            self.tree.bind("<Return>", lambda _e: self.launch())
         bold = tkfont.nametofont("TkDefaultFont").copy()
         bold.configure(weight="bold")
         self._bold = bold  # keep a reference so it is not garbage collected
@@ -165,7 +168,9 @@ class BrowserTab(ttk.Frame):
         self.caption.pack(fill="x", pady=8)
         self.preview_buttons = ttk.Frame(self.preview)
         if self.folders:
-            ttk.Button(self.preview_buttons, text="Launch in Amiberry", command=self.launch).pack(side="left", padx=4)
+            self.launch_btn = ttk.Button(self.preview_buttons, text="Launch in Amiberry", style="primary.TButton",
+                                         command=self.launch)
+            self.launch_btn.pack(side="left", padx=4)
         if self._on_send:
             ttk.Button(self.preview_buttons, text="Send to Builder", command=self.send).pack(side="left", padx=4)
 
@@ -396,7 +401,13 @@ class BrowserTab(ttk.Frame):
             self._anchor = int(iid)
         self.restyle()
         self.tree.focus(iid)
+        self.tree.focus_set()          # so Return reaches the list
         return "break"
+
+    def focus_search(self, _event=None):
+        if self.winfo_viewable():                  # only while the Browser tab is the one shown
+            self.search_entry.focus_set()
+            self.search_entry.select_range(0, "end")
 
     def toggle_review(self):
         self.review.set(not self.review.get())
