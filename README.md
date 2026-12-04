@@ -130,11 +130,11 @@ parsed into title, version, language, platform, memory, media, other tags and ID
 - **Clear filters** resets the search and all filters.
 - Click a column heading to sort, click again to reverse. Double-click a row to reveal the file in Finder/Explorer.
 - Archives are grouped by the first character of the title (0-9, A-Z); the groups start collapsed (they open automatically while searching or reviewing the selection).
-- **Selecting**: a click selects only that row (click it again to unselect it), **Cmd+click** (Ctrl+click on Windows and Linux) adds or removes a single row, and **Shift+click** selects the range from the last clicked row. Selected rows are shown in bold.
+- **Selecting**: a click selects only that row (click it again to unselect it), **Cmd+click** (Ctrl+click on Windows and Linux) adds or removes a single row, and **Shift+click** selects the range from the last clicked row. Selected rows are shown in bold on a light blue background.
 - **Review selection** lists only the selected rows (the filters are ignored while it is on). **Send to Builder** ticks those archives on the Builder tab; with nothing selected it sends all listed archives, after a confirmation warning. Only `.lha` files can be launched or built.
 - **Launch in Amiberry** (top bar, next to **Send to Builder**) runs the one selected game (click its row) in Amiberry, like **Launch to test** in the Builder. The launch screen (see below) comes first, and tells you when the game needs a prepared drive, which is made before it starts.
 - The **Status** column says in words what the row colour means (*Needs prep*, *Prepared*, *Built*, *In Builder*). Row colours (the same as in the Builder): **orange** = the game needs a prepared drive and has none yet, **green** = it has one, **blue** = a standalone executable was built, **dark gold** = ticked in the Builder. Games with no colour run straight from their `.lha` and need nothing.
-- **Refresh** rescans the downloads folder (this also happens when you open the tab).
+- A **preview** on the right shows the selected game's screenshot or cover (from the GamebaseAmiga folder in **Settings > Amiberry…**), with **Launch in Amiberry** and **Send to Builder** buttons.\n- **Refresh** rescans the downloads folder (this also happens when you open the tab).
 
 ### Builder
 

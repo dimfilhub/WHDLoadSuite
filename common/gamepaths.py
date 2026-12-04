@@ -60,7 +60,7 @@ def find_icon(name: str, work_dir: Path) -> Path | None:
     return lookup((name, base_name(name))) or (APP_ICON if APP_ICON.is_file() else None) or lookup(("default",))
 
 
-NEEDS_PREP_COLOUR, PREPARED_COLOUR, EXECUTABLE_COLOUR = "#e65c00", "#008000", "#0000ff"   # orange, green, blue
+NEEDS_PREP_COLOUR, PREPARED_COLOUR, EXECUTABLE_COLOUR = "#a84300", "#008000", "#0000ff"   # orange, green, blue
 STATE_LABELS = {"needs_prep": "Needs prep", "prepared": "Prepared", "executable": "Built"}   # so colour is not the only cue
 
 

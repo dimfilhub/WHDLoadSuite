@@ -40,7 +40,8 @@ class LaunchButtonTest(unittest.TestCase):
         self.folders = tuple(tk.StringVar(master=ROOT, value=str(self.dir / sub)) for sub in ("", "Whdload", "Executables"))
         self.options = rt.Options(keyboard="c", window="fullscreen", look="crt")
         self.settings = SimpleNamespace(amiberry_exe=lambda: Path("/x/Amiberry"), kickstarts_dir=lambda: Path("/k"),
-                                        amiberry_options=lambda: self.options)
+                                        amiberry_options=lambda: self.options, game_image=lambda stem: None,
+                                        gamebase_dir=SimpleNamespace(get=lambda: ""))
         box = mock.patch.object(browser_tab, "messagebox")
         self.messagebox = box.start()
         self.addCleanup(box.stop)
@@ -63,6 +64,24 @@ class LaunchButtonTest(unittest.TestCase):
                 mock.patch.object(tree, "identify_row", return_value=str(index)), \
                 mock.patch.object(self.tab, "restyle"), mock.patch.object(tree, "focus"):
             self.tab.toggle(SimpleNamespace(x=1, y=1, state=(0x1 if shift else 0) | (browser_tab.ADD_KEY if add else 0)))
+
+    def test_the_preview_follows_the_selection(self):
+        self.assertIn("Select a game", self.tab.caption.cget("text"))
+        self.tab.picked = {self.tab.rows[0].path}
+        self.tab.restyle()
+        self.assertIn("Alien", self.tab.caption.cget("text"))
+        self.assertIn("GamebaseAmiga folder", self.tab.caption.cget("text"))     # none chosen: say where to
+        self.tab.picked = {g.path for g in self.tab.rows}
+        self.tab.restyle()
+        self.assertEqual(self.tab.caption.cget("text"), "3 games selected")
+
+    def test_an_empty_list_says_what_to_do(self):
+        self.assertEqual(self.tab.empty.winfo_manager(), "")
+        self.tab.search.set("zzz")
+        self.assertIn("Clear filters", self.tab.empty.cget("text"))
+        self.assertEqual(self.tab.empty.winfo_manager(), "place")
+        self.tab.clear()
+        self.assertEqual(self.tab.empty.winfo_manager(), "")
 
     def test_a_click_selects_only_that_row(self):
         paths = [g.path for g in self.tab.rows]

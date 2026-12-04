@@ -118,7 +118,7 @@ class BuilderTab(ttk.Frame):
                 groups[key] = self.tree.insert("", "end", text=f"{UNCHECKED} {key}", open=key in opened)
             self.tree.insert(groups[key], "end", iid=str(i), text=f"{UNCHECKED} {a.name}")
             self._tag(str(i))
-        self.count.set(f"{len(self.archives)} archive(s) found." if self.archives else "No .lha archives found.")
+        self.count.set(f"{len(self.archives)} archive(s) found." if self.archives else "No .lha archives found. Get some in the Downloader tab.")
         self.progress.config(value=0)
         self.set_checked([str(i) for i, a in enumerate(self.archives) if a in ticked], True)
 

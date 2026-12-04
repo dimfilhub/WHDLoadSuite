@@ -21,7 +21,7 @@ from tabs.downloader.tab import APP_NAME as DOWNLOADER_NAME
 from tabs.downloader.tab import DownloaderTab
 from tabs.hdcommander.tab import TAB_LABEL as HDCOMMANDER_LABEL
 from tabs.hdcommander.tab import HdCommanderTab
-from tabs.settings.settings import KIND, AppSettings
+from tabs.settings.settings import AppSettings
 from tabs.settings.window import SettingsWindow
 
 APP_NAME = "WHDLoadSuite"
@@ -100,7 +100,7 @@ def show_help(parent, tab_name: str | None = None):
 
 def main():
     root = tk.Tk()
-    root.title(f"{APP_NAME} v{VERSION} – WHDLoad {KIND} Creator  ©  DimFil 2026")
+    root.title(APP_NAME)
     root.minsize(640, 580)
     apply_app_theme(root)
 

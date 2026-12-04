@@ -217,7 +217,7 @@ class LaunchButtonTest(unittest.TestCase):
         self.assertEqual(colours, {"needs_prep": gamepaths.NEEDS_PREP_COLOUR, "prepared": gamepaths.PREPARED_COLOUR,
                                    "executable": gamepaths.EXECUTABLE_COLOUR})
         self.assertEqual(len(set(colours.values())), 3)
-        self.assertEqual(gamepaths.NEEDS_PREP_COLOUR, "#e65c00")      # orange
+        self.assertEqual(gamepaths.NEEDS_PREP_COLOUR, "#a84300")      # dark orange
 
     def test_the_legend_explains_all_three_colours(self):
         texts = []

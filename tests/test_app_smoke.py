@@ -72,7 +72,7 @@ class MainWindowTest(unittest.TestCase):
         self.assertEqual(seen["settings_items"], ["Browser…", "Builder…", "Amiberry…"])
         self.assertEqual(seen["settings_windows"], ["Amiberry settings", "Browser settings", "Builder settings"])
         self.assertEqual(seen["selected"], "Browser")            # the app starts on the Browser tab
-        self.assertTrue(seen["title"].startswith("WHDLoadSuite v"))
+        self.assertEqual(seen["title"], "WHDLoadSuite")
         self.assertTrue(seen["menu"])
         self.assertGreaterEqual(seen["minsize"][0], 640)    # at least the base width; the Browser adds what its button row needs (its own tests check that)
         self.assertLess(seen["minsize"][0], 1000)           # ...but not the single 1600-point row it used to need

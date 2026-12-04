@@ -8,10 +8,11 @@ from collections import Counter
 from pathlib import Path
 from tkinter import messagebox, ttk
 
-from common import whdparse
+from common import gamebase, whdparse
 from common.gamepaths import (EXECUTABLE_COLOUR, NEEDS_PREP_COLOUR, PREPARED_COLOUR, STATE_LABELS, build_state,
                               game_name)
 from common.utils import bind_wheel, unbind_wheel
+from tabs.builder.launch_screen import load_picture
 from tabs.builder.launcher import GameLauncher
 
 APP_NAME = "Browser"
@@ -22,6 +23,8 @@ COLUMNS = [  # (key, heading, width)
 ]
 TICKED_COLOUR, PICKED_BACKGROUND = "#8a6d00", "#cce4ff"
 STATUS = {**STATE_LABELS, "ticked": "In Builder"}
+PREVIEW_BOX = (320, 256)          # an Amiga screenshot at its own size
+PREVIEW_WIDTH = PREVIEW_BOX[0] + 16
 FACETS = ("lang", "platform", "memory", "media", "other")
 
 
@@ -104,6 +107,9 @@ class BrowserTab(ttk.Frame):
             tk.Label(legend, text=f"■ {text}", foreground=color, background="white").pack(side="left", padx=4)
         self.status = ttk.Label(bottom, anchor="w", padding=4)
         self.status.pack(side="left", fill="x", expand=True)
+        self.preview = None
+        if self._settings is not None:
+            self._build_preview()           # packed before the list, so the list takes what is left
         body = self._body = ttk.PanedWindow(self, orient="horizontal")
         body.pack(fill="both", expand=True)
 
@@ -136,6 +142,7 @@ class BrowserTab(ttk.Frame):
         across.pack(side="bottom", fill="x")
         self.tree.pack(side="left", fill="both", expand=True)
         sb.pack(side="left", fill="y")
+        self.empty = tk.Label(self.tree, background="white", foreground="black", justify="center")   # shown over an empty list
         self.tree.bind("<Button-1>", self.toggle)
         self.tree.bind("<Double-1>", self.reveal)
         bold = tkfont.nametofont("TkDefaultFont").copy()
@@ -146,6 +153,50 @@ class BrowserTab(ttk.Frame):
         self.tree.tag_configure("prepared", foreground=PREPARED_COLOUR)
         self.tree.tag_configure("executable", foreground=EXECUTABLE_COLOUR)
         self.tree.tag_configure("ticked", foreground=TICKED_COLOUR)
+
+    def _build_preview(self):
+        self.preview = ttk.Frame(self, width=PREVIEW_WIDTH, padding=8)
+        self.preview.pack(side="right", fill="y")
+        self.preview.pack_propagate(False)          # a long title must not widen the pane
+        self._shown = self._image = None
+        self.picture = tk.Label(self.preview, background="#003377", foreground="white")
+        self.picture.pack(fill="x")
+        self.caption = ttk.Label(self.preview, wraplength=PREVIEW_BOX[0], justify="center", anchor="center")
+        self.caption.pack(fill="x", pady=8)
+        self.preview_buttons = ttk.Frame(self.preview)
+        if self.folders:
+            ttk.Button(self.preview_buttons, text="Launch in Amiberry", command=self.launch).pack(side="left", padx=4)
+        if self._on_send:
+            ttk.Button(self.preview_buttons, text="Send to Builder", command=self.send).pack(side="left", padx=4)
+
+    def _show_preview(self):
+        """The picture and name of the one selected game."""
+        if self.preview is None:
+            return
+        game = next((g for g in self.games if g.path in self.picked), None) if len(self.picked) == 1 else None
+        found = None
+        if game is None:
+            text = f"{len(self.picked)} games selected" if self.picked else "Select a game to see its picture."
+        else:
+            text = f"{game.title} {game.version}"
+            # shortcut: looked up on the window thread (the first one walks the picture folder), thread it if that stalls
+            found = self._settings.game_image(game.path.stem)
+        if found != self._shown:
+            self._shown = found
+            self._image = load_picture(self, found[0], *PREVIEW_BOX) if found else None
+        if game is not None and self._image is None:
+            text += ("\n\nNo picture for this game." if gamebase.library(self._settings.gamebase_dir.get())
+                     else "\n\nTo see pictures, choose your GamebaseAmiga folder in Settings > Amiberry….")
+        if self._image is None:
+            self.picture.pack_forget()
+        else:
+            self.picture.config(image=self._image)
+            self.picture.pack(fill="x", before=self.caption)
+        self.caption.config(text=text)
+        if game is None:
+            self.preview_buttons.pack_forget()
+        else:
+            self.preview_buttons.pack()
 
     def _bind_wheel(self, canvas):
         bind_wheel(canvas, canvas)
@@ -206,7 +257,8 @@ class BrowserTab(ttk.Frame):
 
     def min_width(self) -> int:
         """The width the filter and button rows need; the window must not be made narrower than this."""
-        return max(bar.winfo_reqwidth() for bar in self._bars)
+        panes = 0 if self.preview is None else 330 + PREVIEW_WIDTH + 280     # filters, preview, a usable list
+        return max(panes, *(bar.winfo_reqwidth() for bar in self._bars))
 
     def _facet_panel(self, facet, label, counter, keep, display=lambda v: v):
         self.vars[facet] = {}
@@ -286,6 +338,22 @@ class BrowserTab(ttk.Frame):
         self._status_base = (f"{len(rows)} of {len(self.games)} archives  —  {self.root_dir}"
                              + ("  (reviewing selection, filters ignored)" if self.review.get() else ""))
         self._update_status()
+        self._show_empty()
+
+    def _show_empty(self):
+        """Over an empty list, say what to do about it."""
+        if self.rows:
+            self.empty.place_forget()
+            return
+        if self.review.get():
+            text = "No games selected.\nPress Review selection again to see the whole list."
+        elif self.games:
+            text = "No games match.\nPress Clear filters to see them all."
+        else:
+            text = ("No games here yet.\nGet some in the Downloader tab,\n"
+                    "or choose your games folder in Settings > Browser….")
+        self.empty.config(text=text)
+        self.empty.place(relx=0.5, rely=0.4, anchor="center")
 
     @staticmethod
     def _group(g):
@@ -393,6 +461,7 @@ class BrowserTab(ttk.Frame):
 
     def _update_status(self):
         self.status.config(text=f"{len(self.picked)} selected  |  {self._status_base}")
+        self._show_preview()
 
     def restyle(self):
         """Re-tag the rows in place (keeps the scroll position)."""

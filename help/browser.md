@@ -8,7 +8,7 @@ The Browser is the main place to look through your game archives and start a gam
 - **A button row** below it: **Refresh**, **Clear selection**, **Review selection**, **Launch in Amiberry**, **Send to Builder** and **Quit**.
 - **A filter panel on the left** with check lists for **Language**, **Platform**, **Memory**, **Media** and **Other tags**. Each value has a count.
 - **The game list** in the middle. Archives are grouped by the first character of the title (`0-9`, `A`–`Z`); the groups start closed. The columns show the title, status, version, language, platform, memory, media, other tags, ID and file name; scroll sideways if the window is too narrow for all of them.
-- **A colour legend** and a **status line** at the bottom. The status line shows how many archives are selected and how many are listed.
+- **A preview on the right** of the one selected game: its screenshot or cover, its name, and **Launch in Amiberry** and **Send to Builder** buttons. The pictures come from the GamebaseAmiga folder chosen in [Settings > Amiberry…](help:settings-amiberry), following its **Picture** choice.\n- **A colour legend** and a **status line** at the bottom. The status line shows how many archives are selected and how many are listed.
 
 The app reads the file name of each archive, such as `Game_v1.2_AGA_De_2MB_Disk2_1234.lha`, and splits it into title, version, language, platform, memory, media, other tags and ID.
 
@@ -54,6 +54,6 @@ The **Status** column says the same in words: *Needs prep*, *Prepared*, *Built* 
 
 ## Tips
 
-- The downloads folder is set in **Settings > Browser…**. If the list is empty, check that folder. See [Folder locations](help:locations).
+- The downloads folder is set in **Settings > Browser…**. If the list is empty, a message in it says what to do. See [Folder locations](help:locations).
 - To launch a game you need Amiberry and Kickstart ROMs: [The emulator (Amiberry)](help:emulator), [Kickstart ROMs](help:kickstarts).
 - Once a game has a picture, the launch screen shows it. See [Launch screen](help:launch-screen).
