@@ -25,7 +25,7 @@ from tabs.settings.settings import AppSettings
 from tabs.settings.window import SettingsWindow
 
 APP_NAME = "WHDLoadSuite"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 HERE = PROJECT_ROOT
 ABOUT_TEXT = ("WHDLoadSuite runs WHDLoad .lha game archives in Amiberry and turns them into standalone "
               "executables. The window has four tabs:\n\n"
