@@ -7,7 +7,7 @@ import tkinter as tk
 import tkinter.font as tkfont
 from tkinter import ttk
 
-from .theme import WB_BLUE
+from .theme import NOTE_COLOUR, WB_BLUE
 
 DARK_BLUE = "#003377"      # inset panels (same blue as the notebook tabs and progress trough)
 WRAP = 480
@@ -65,7 +65,7 @@ class AmigaDialog(tk.Toplevel):
             self.error_var = tk.StringVar(master=self)
             self.entry = ttk.Entry(body, textvariable=self.entry_var, width=44)
             self.entry.pack(fill="x", pady=(12, 0))
-            ttk.Label(body, textvariable=self.error_var, foreground="#ff8800", wraplength=WRAP).pack(anchor="w")
+            ttk.Label(body, textvariable=self.error_var, foreground=NOTE_COLOUR, wraplength=WRAP).pack(anchor="w")
             self.entry.focus_set()
             self.entry.selection_range(0, "end")
         row = ttk.Frame(body)

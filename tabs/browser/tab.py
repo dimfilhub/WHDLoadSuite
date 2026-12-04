@@ -9,16 +9,19 @@ from pathlib import Path
 from tkinter import messagebox, ttk
 
 from common import whdparse
-from common.gamepaths import (EXECUTABLE_COLOUR, NEEDS_PREP_COLOUR, PREPARED_COLOUR, build_state, game_name)
+from common.gamepaths import (EXECUTABLE_COLOUR, NEEDS_PREP_COLOUR, PREPARED_COLOUR, STATE_LABELS, build_state,
+                              game_name)
 from common.utils import bind_wheel, unbind_wheel
 from tabs.builder.launcher import GameLauncher
 
 APP_NAME = "Browser"
 COLUMNS = [  # (key, heading, width)
-    ("title", "Title", 260), ("version", "Version", 70), ("lang", "Language", 110),
+    ("title", "Title", 260), ("status", "Status", 90), ("version", "Version", 70), ("lang", "Language", 140),
     ("platform", "Platform", 100), ("memory", "Memory", 90), ("media", "Media", 80),
     ("other", "Other tags", 130), ("ids", "ID", 90), ("filename", "File", 280),
 ]
+TICKED_COLOUR, PICKED_BACKGROUND = "#8a6d00", "#cce4ff"
+STATUS = {**STATE_LABELS, "ticked": "In Builder"}
 FACETS = ("lang", "platform", "memory", "media", "other")
 
 
@@ -97,11 +100,11 @@ class BrowserTab(ttk.Frame):
         legend = tk.Frame(bottom, background="white")
         legend.pack(side="right", padx=4)
         for text, color in (("Needs preparation", NEEDS_PREP_COLOUR), ("Prepared", PREPARED_COLOUR),
-                            ("Executable built", EXECUTABLE_COLOUR), ("Selected in Builder", "#c8a000")):
+                            ("Executable built", EXECUTABLE_COLOUR), ("Selected in Builder", TICKED_COLOUR)):
             tk.Label(legend, text=f"■ {text}", foreground=color, background="white").pack(side="left", padx=4)
         self.status = ttk.Label(bottom, anchor="w", padding=4)
         self.status.pack(side="left", fill="x", expand=True)
-        body = ttk.PanedWindow(self, orient="horizontal")
+        body = self._body = ttk.PanedWindow(self, orient="horizontal")
         body.pack(fill="both", expand=True)
 
         left = ttk.Frame(body)
@@ -112,6 +115,7 @@ class BrowserTab(ttk.Frame):
         vsb.pack(side="right", fill="y")
         canvas.pack(side="left", fill="both", expand=True)
         self.side = ttk.Frame(canvas, padding=4)
+        self._side_canvas, self._side_bar = canvas, vsb
         win = canvas.create_window((0, 0), window=self.side, anchor="nw")
         self.side.bind("<Configure>", lambda _e: canvas.configure(scrollregion=canvas.bbox("all")))
         canvas.bind("<Configure>", lambda e: canvas.itemconfigure(win, width=e.width))
@@ -125,9 +129,11 @@ class BrowserTab(ttk.Frame):
         self.tree.heading("#0", text="Group")
         for key, head, w in COLUMNS:
             self.tree.heading(key, text=head, command=lambda k=key: self.sort_by(k))
-            self.tree.column(key, width=w, anchor="w")
+            self.tree.column(key, width=w, anchor="w", stretch=False)  # keep widths: scroll, do not squeeze
         sb = ttk.Scrollbar(right, command=self.tree.yview)
-        self.tree.configure(yscrollcommand=sb.set)
+        across = ttk.Scrollbar(right, orient="horizontal", command=self.tree.xview)
+        self.tree.configure(yscrollcommand=sb.set, xscrollcommand=across.set)
+        across.pack(side="bottom", fill="x")
         self.tree.pack(side="left", fill="both", expand=True)
         sb.pack(side="left", fill="y")
         self.tree.bind("<Button-1>", self.toggle)
@@ -135,11 +141,11 @@ class BrowserTab(ttk.Frame):
         bold = tkfont.nametofont("TkDefaultFont").copy()
         bold.configure(weight="bold")
         self._bold = bold  # keep a reference so it is not garbage collected
-        self.tree.tag_configure("picked", font=bold)
+        self.tree.tag_configure("picked", font=bold, background=PICKED_BACKGROUND)
         self.tree.tag_configure("needs_prep", foreground=NEEDS_PREP_COLOUR)
         self.tree.tag_configure("prepared", foreground=PREPARED_COLOUR)
         self.tree.tag_configure("executable", foreground=EXECUTABLE_COLOUR)
-        self.tree.tag_configure("ticked", foreground="#c8a000")
+        self.tree.tag_configure("ticked", foreground=TICKED_COLOUR)
 
     def _bind_wheel(self, canvas):
         bind_wheel(canvas, canvas)
@@ -193,6 +199,10 @@ class BrowserTab(ttk.Frame):
         self._facet_panel("media", "Media", Counter(m for x in g for m in x.media), keep)
         self._facet_panel("other", "Other tags (≥2)",
                           Counter({k: v for k, v in other.items() if v >= 2}), keep)
+        self.side.update_idletasks()
+        width = self.side.winfo_reqwidth()                              # or the second column is cut off
+        self._side_canvas.configure(width=width)
+        self._body.sashpos(0, width + self._side_bar.winfo_reqwidth())  # a PanedWindow ignores the new request
 
     def min_width(self) -> int:
         """The width the filter and button rows need; the window must not be made narrower than this."""
@@ -244,7 +254,9 @@ class BrowserTab(ttk.Frame):
                 if k not in best or _vkey(g.version) > _vkey(best[k].version):
                     best[k] = g
             rows = list(best.values())
+        work, ticked = self._context()
         keyf = {
+            "status": lambda g: self._status(g, work, ticked),
             "title": lambda g: g.title.lower(), "version": lambda g: _vkey(g.version),
             "lang": lambda g: ",".join(g.languages), "platform": lambda g: ",".join(g.platforms),
             "memory": lambda g: ",".join(g.memory), "media": lambda g: ",".join(g.media),
@@ -260,18 +272,17 @@ class BrowserTab(ttk.Frame):
         order = sorted(groups, key=lambda k: (k == "#", k != "0-9", k), reverse=rev)
         rows = [g for k in order for g in groups[k]]
         self.rows = rows
-        work = tuple(Path(v.get()) for v in self.folders) if self.folders and self.folders[0].get() else None
         opened = {self.tree.item(n, "text") for n in self.tree.get_children() if self.tree.item(n, "open")}
         expand_all = self.review.get() or bool(q)  # keep search / review results visible
         self.tree.delete(*self.tree.get_children())
         self._anchor = None
-        ticked = self._ticked() if self._ticked else set()
         nodes = {}
         for i, g in enumerate(rows):
             k = self._group(g)
             if k not in nodes:
                 nodes[k] = self.tree.insert("", "end", iid=f"g:{k}", text=k, open=expand_all or k in opened)
-            self.tree.insert(nodes[k], "end", iid=str(i), values=self._values(g), tags=self._tags(g, work, ticked))
+            self.tree.insert(nodes[k], "end", iid=str(i), values=self._values(g, self._status(g, work, ticked)),
+                             tags=self._tags(g, work, ticked))
         self._status_base = (f"{len(rows)} of {len(self.games)} archives  —  {self.root_dir}"
                              + ("  (reviewing selection, filters ignored)" if self.review.get() else ""))
         self._update_status()
@@ -280,6 +291,14 @@ class BrowserTab(ttk.Frame):
     def _group(g):
         first = g.title[:1].upper()
         return "0-9" if first.isdigit() else first if first.isalpha() else "#"
+
+    def _context(self):
+        """(the folders to look for built games in, or None; the archives ticked in the Builder)."""
+        work = tuple(Path(v.get()) for v in self.folders) if self.folders and self.folders[0].get() else None
+        return work, self._ticked() if self._ticked else set()
+
+    def _status(self, g, work, ticked):
+        return "".join(STATUS[tag] for tag in self._state(g, work, ticked))
 
     def _tags(self, g, work, ticked):
         return self._state(g, work, ticked) + (("picked",) if g.path in self.picked else ())
@@ -337,8 +356,8 @@ class BrowserTab(ttk.Frame):
         return (state,) if state else ()
 
     @staticmethod
-    def _values(g):
-        return (g.title, g.version, ", ".join(g.language_names), ", ".join(g.platforms),
+    def _values(g, status=""):
+        return (g.title, status, g.version, ", ".join(g.language_names), ", ".join(g.platforms),
                 ", ".join(g.memory), ", ".join(g.media), ", ".join(g.other),
                 " & ".join(g.ids), g.filename)
 
@@ -377,9 +396,9 @@ class BrowserTab(ttk.Frame):
 
     def restyle(self):
         """Re-tag the rows in place (keeps the scroll position)."""
-        work = tuple(Path(v.get()) for v in self.folders) if self.folders and self.folders[0].get() else None
-        ticked = self._ticked() if self._ticked else set()
+        work, ticked = self._context()
         for i, g in enumerate(self.rows):
+            self.tree.set(str(i), "status", self._status(g, work, ticked))
             self.tree.item(str(i), tags=self._tags(g, work, ticked))
         self._update_status()
 

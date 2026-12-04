@@ -13,12 +13,16 @@ from common.dialogs import choose, message
 from common.help_dialog import HelpDialog
 from common.paths import PROJECT_ROOT
 from common.theme import apply_app_theme
-from tabs.builder.tab import APP_NAME as BUILDER_NAME, BuilderTab
-from tabs.browser.tab import APP_NAME as BROWSER_NAME, BrowserTab
-from tabs.downloader.tab import APP_NAME as DOWNLOADER_NAME, DownloaderTab
+from tabs.browser.tab import APP_NAME as BROWSER_NAME
+from tabs.browser.tab import BrowserTab
+from tabs.builder.tab import APP_NAME as BUILDER_NAME
+from tabs.builder.tab import BuilderTab
+from tabs.downloader.tab import APP_NAME as DOWNLOADER_NAME
+from tabs.downloader.tab import DownloaderTab
+from tabs.hdcommander.tab import TAB_LABEL as HDCOMMANDER_LABEL
+from tabs.hdcommander.tab import HdCommanderTab
 from tabs.settings.settings import KIND, AppSettings
 from tabs.settings.window import SettingsWindow
-from tabs.hdcommander.tab import APP_NAME as HDCOMMANDER_NAME, TAB_LABEL as HDCOMMANDER_LABEL, HdCommanderTab
 
 APP_NAME = "WHDLoadSuite"
 VERSION = "1.1.0"
@@ -140,6 +144,9 @@ def main():
     tabs.select(browser)  # the app starts on the Browser tab
     root.update_idletasks()
     root.minsize(max(640, browser.min_width()), 580)   # narrower and the Browser's buttons would be squeezed away
+    # The Browser's columns ask for more than a screen holds, so choose the starting width (the list scrolls sideways).
+    width = max(root.minsize()[0], min(1280, root.winfo_screenwidth() - 80))
+    root.geometry(f"{width}x{max(580, root.winfo_reqheight())}")
 
     tabs.bind("<<NotebookTabChanged>>", on_tab_changed)
 

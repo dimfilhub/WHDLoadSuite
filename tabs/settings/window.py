@@ -14,14 +14,13 @@ from tkinter import filedialog, messagebox, ttk
 from common import amiberry, amiberry_runtime, gamebase
 from common.amiberry_runtime import KEYBOARD_CHOICES, LOOK_CHOICES, WINDOW_CHOICES
 from common.dialogs import DARK_BLUE
-from common.theme import WB_BLUE
+from common.theme import NOTE_COLOUR, WB_BLUE
 from common.utils import human
 
 from .settings import KIND
 
 SECTIONS = ("browser", "builder", "amiberry")
 TITLES = {"browser": "Browser settings", "builder": "Builder settings", "amiberry": "Amiberry settings"}
-NOTE_COLOUR = "#ff8800"
 NO_AMIBERRY = "Amiberry not found. Put it in the emulator folder or choose it in the Amiberry folder row above."
 
 IMAGE_CHOICES = (("best", "Screenshot, else front cover"), ("screenshot", "Screenshot only"),

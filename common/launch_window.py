@@ -11,13 +11,12 @@ from tkinter import ttk
 
 try:                                     # in the app
     from .amiberry_runtime import KEYBOARD_CHOICES, LOOK_CHOICES, WINDOW_CHOICES, Options
-    from .theme import WB_BLUE, apply_theme
+    from .theme import NOTE_COLOUR, WB_BLUE, apply_theme
 except ImportError:                      # in a standalone executable, where common/ is on the path
     from amiberry_runtime import KEYBOARD_CHOICES, LOOK_CHOICES, WINDOW_CHOICES, Options
-    from theme import WB_BLUE, apply_theme
+    from theme import NOTE_COLOUR, WB_BLUE, apply_theme
 
 PANEL = "#003377"
-NOTE_COLOUR = "#ff8800"
 HINT = "If you switch it off, you can turn it back on in Settings > Amiberry…"
 BUNDLE_HINT = "If you switch it off, delete the file {file} in the WHDLoadSuite data folder to get it back."
 MAX_PICTURE = (640, 512)             # a 320x256 Amiga screenshot is shown at twice its size

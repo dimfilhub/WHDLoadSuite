@@ -16,11 +16,10 @@ from tkinter import ttk
 
 from .dialogs import DARK_BLUE, center
 from .paths import PROJECT_ROOT
-from .theme import LINK_COLOR, TEXT_COLOR, WB_BLUE
+from .theme import LINK_COLOR, NOTE_COLOUR, TEXT_COLOR, WB_BLUE
 
 HELP_DIR = PROJECT_ROOT / "help"
 CODE_COLOUR = "#ffe08a"
-NOTE_COLOUR = "#ff8800"
 MISSING = "This page could not be found: {file}"
 
 

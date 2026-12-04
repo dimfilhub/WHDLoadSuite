@@ -210,6 +210,7 @@ class LaunchButtonTest(unittest.TestCase):
         exe.mkdir() if exe.suffix == ".app" else exe.write_text("x")
         self.assertEqual(colour("RocketAttack_v1.0"), ("executable",))         # blue, one tag whatever Tk's precedence
         self.assertEqual(self.tab.tree.item(ids["RocketAttack_v1.0"], "tags").count("executable"), 1)
+        self.assertEqual(self.tab.tree.set(ids["RocketAttack_v1.0"], "status"), "Built")
 
     def test_each_state_has_its_own_colour_and_the_legend_uses_the_same_ones(self):
         colours = {tag: str(self.tab.tree.tag_configure(tag, "foreground")) for tag in ("needs_prep", "prepared", "executable")}

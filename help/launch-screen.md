@@ -8,7 +8,7 @@ The launch screen is the window that appears just before a game starts, when you
 - **Its picture**: a screenshot, or the front cover when there is no screenshot, enlarged by a whole number so the pixels stay sharp. A caption says which one it is. Without a picture you see *No picture for this game*.
 - **Three choices**: **Keyboard joystick**, **Window** and **Screen look**.
 - **Two tick boxes**: **Use these choices from now on** and **Show this screen when I launch a game**, with a hint on how to bring the screen back.
-- **A note in orange** when the game needs a [prepared drive](help:prepared): it is prepared when you press Launch.
+- **A highlighted note** when the game needs a [prepared drive](help:prepared): it is prepared when you press Launch.
 - **Two buttons**: **Launch** and **Cancel**.
 
 ## What you can do

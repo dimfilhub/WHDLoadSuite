@@ -29,6 +29,8 @@ The Builder tests games and builds standalone programs from them. It works on th
 
 ## What the colours mean
 
+The **Status** column says the same in words: *Needs prep*, *Prepared* or *Built*.
+
 - **Orange:** the game needs a prepared drive and has none yet.
 - **Green:** it has one.
 - **Blue:** a standalone program was built.

@@ -5,7 +5,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import font as tkfont, messagebox, ttk
 
-from common.gamepaths import EXECUTABLE_COLOUR, NEEDS_PREP_COLOUR, PREPARED_COLOUR, build_state, game_name
+from common.gamepaths import EXECUTABLE_COLOUR, NEEDS_PREP_COLOUR, PREPARED_COLOUR, STATE_LABELS, build_state, game_name
 from tabs.settings.settings import KIND
 
 from . import bundle, core
@@ -47,8 +47,10 @@ class BuilderTab(ttk.Frame):
         box.grid(row=1, column=0, columnspan=3, sticky="nsew")
         box.rowconfigure(0, weight=1)
         box.columnconfigure(0, weight=1)
-        self.tree = ttk.Treeview(box, selectmode="none", style="Archives.Treeview")
+        self.tree = ttk.Treeview(box, columns=("status",), selectmode="none", style="Archives.Treeview")
         self.tree.heading("#0", text="Name")
+        self.tree.heading("status", text="Status")
+        self.tree.column("status", width=110, stretch=False)
         self.tree.grid(row=0, column=0, sticky="nsew")
         self.tree.bind("<Button-1>", self.on_tree_click)
         bold = tkfont.nametofont("TkDefaultFont").copy()
@@ -170,6 +172,7 @@ class BuilderTab(ttk.Frame):
             state = build_state(name, work, Path(self.whdload_dir.get()), Path(self.exe_dir.get()))
             if state:
                 tags.append(state)
+            self.tree.set(item, "status", STATE_LABELS.get(state, ""))
         self.tree.item(item, tags=tags)
 
     def refresh_prepared(self):

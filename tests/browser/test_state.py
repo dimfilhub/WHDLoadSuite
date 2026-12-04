@@ -34,6 +34,13 @@ class RowStateTest(unittest.TestCase):
         self.assertEqual(self.tags("RocketAttack_v1.0"), ("executable",))
         self.assertEqual(self.tags("RocketAttack_v1.0", ticked={Path("/dl/RocketAttack_v1.0.lha")}), ("ticked",))
 
+    def test_status_says_the_state_in_words(self):
+        tab = SimpleNamespace(_state=BrowserTab._state)
+        game = SimpleNamespace(path=Path("/dl/RocketAttack_v1.0.lha"))
+        self.assertEqual(BrowserTab._status(tab, game, self.folders, ()), "Needs prep")
+        self.assertEqual(BrowserTab._status(tab, game, self.folders, {game.path}), "In Builder")
+        self.assertEqual(BrowserTab._status(tab, game, None, ()), "")
+
     def test_no_folders_means_no_colour(self):
         game = SimpleNamespace(path=Path("/dl/RocketAttack_v1.0.lha"))
         self.assertEqual(BrowserTab._state(game, None, ()), ())

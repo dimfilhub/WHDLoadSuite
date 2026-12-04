@@ -2,6 +2,7 @@ from tkinter import ttk
 
 WB_BLUE = "#0055aa"  # Amiga Workbench 1.x blue, same as the Amiga Workbench look
 LINK_COLOR = "#9fd0ff"
+NOTE_COLOUR = "#ffcc88"    # note text on Workbench blue (orange is too faint to read there)
 TEXT_COLOR = "white"
 HAVE_COLOR = "#008000"     # file already in the download folder
 MISSING_COLOR = "#cc0000"  # file not downloaded yet
@@ -20,7 +21,7 @@ def apply_theme(root):
     style.configure("TButton", background=bg, foreground="white", bordercolor="white",
                     lightcolor=bg, darkcolor=bg, focuscolor=bg)
     style.map("TButton", background=[("active", "#3377cc"), ("disabled", bg)],
-              foreground=[("disabled", "#7fa6d4")])
+              foreground=[("disabled", "#9dbde6")])
     style.configure("quit.TButton", background="#c62828", lightcolor="#c62828", darkcolor="#c62828",
                     focuscolor="#c62828")
     style.map("quit.TButton", background=[("active", "#e53935"), ("disabled", "#c62828")])
@@ -46,7 +47,7 @@ def apply_app_theme(root):
     style.configure("TButton", background=WB_BLUE, foreground="white", bordercolor="white",
                     lightcolor=WB_BLUE, darkcolor=WB_BLUE, focuscolor=WB_BLUE)
     style.map("TButton", background=[("active", "#3377cc"), ("disabled", WB_BLUE)],
-              foreground=[("disabled", "#7fa6d4")])
+              foreground=[("disabled", "#9dbde6")])
     style.configure("clear.TButton", background="#c62828", lightcolor="#c62828", darkcolor="#c62828",
                     focuscolor="#c62828")
     style.map("clear.TButton", background=[("active", "#e53935"), ("disabled", "#c62828")])

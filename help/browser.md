@@ -7,7 +7,7 @@ The Browser is the main place to look through your game archives and start a gam
 - **A filter row** at the top: **Search**, **Latest version only**, **Only entries without ID** and **Clear filters**.
 - **A button row** below it: **Refresh**, **Clear selection**, **Review selection**, **Launch in Amiberry**, **Send to Builder** and **Quit**.
 - **A filter panel on the left** with check lists for **Language**, **Platform**, **Memory**, **Media** and **Other tags**. Each value has a count.
-- **The game list** in the middle. Archives are grouped by the first character of the title (`0-9`, `A`–`Z`); the groups start closed. The columns show the title, version, language, platform, memory, media, other tags, ID and file name.
+- **The game list** in the middle. Archives are grouped by the first character of the title (`0-9`, `A`–`Z`); the groups start closed. The columns show the title, status, version, language, platform, memory, media, other tags, ID and file name; scroll sideways if the window is too narrow for all of them.
 - **A colour legend** and a **status line** at the bottom. The status line shows how many archives are selected and how many are listed.
 
 The app reads the file name of each archive, such as `Game_v1.2_AGA_De_2MB_Disk2_1234.lha`, and splits it into title, version, language, platform, memory, media, other tags and ID.
@@ -40,14 +40,16 @@ The app reads the file name of each archive, such as `Game_v1.2_AGA_De_2MB_Disk2
 - **Click** a row to select **only** that row. Click it again to unselect it.
 - **Cmd+click** (Ctrl+click on Windows and Linux) adds or removes a single row.
 - **Shift+click** selects the range from the last row you clicked.
-- Selected rows are shown in **bold**.
+- Selected rows are shown in **bold** on a light blue background.
 
 ## What the colours mean
+
+The **Status** column says the same in words: *Needs prep*, *Prepared*, *Built* or *In Builder*.
 
 - **Orange** (*Needs preparation*): the game needs a [prepared drive](help:prepared) and has none yet.
 - **Green** (*Prepared*): it has one.
 - **Blue** (*Executable built*): a [standalone program](help:executables) was built.
-- **Gold** (*Selected in Builder*): ticked in the Builder tab.
+- **Dark gold** (*Selected in Builder*): ticked in the Builder tab.
 - **No colour:** the game runs straight from its `.lha` and needs nothing.
 
 ## Tips
