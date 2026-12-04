@@ -7,7 +7,7 @@ turn each game into a standalone executable (a `.app` on macOS, `.exe` on Window
 
 ## Screenshots
 
-**Browser**: search and filter the archives, then launch one in Amiberry or send it to the Builder.
+**Browser**: search and filter the archives, see the selected game's picture, then launch it in Amiberry or send it to the Builder.
 
 ![Browser tab](docs/screenshots/browser.jpg)
 
